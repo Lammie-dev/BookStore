@@ -1,0 +1,6 @@
+@PracticeWebApp_HostAddress = http://localhost:5023
+
+GET {{PracticeWebApp_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
