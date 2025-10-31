@@ -11,6 +11,6 @@ namespace BookStoreWepApp.Interfaces.Repostories
         Task UpdateAsync(AuthorModel UpdateAuthor);
         Task DeleteAsync(AuthorModel AuthorId);
         Task<bool> ExistAsync (int AuthorId);
-        Task<bool> ExistByNameAsync(string Name);
+        Task<bool> ExistByNameAsync(string firstName, string lastName);
     }
 }

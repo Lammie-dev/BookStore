@@ -57,23 +57,24 @@ namespace BookStoreWepApp.StoreServices
 
             return GetCategory.Books.Select(getBooks => new BookResponse
             {
+                CategoryId = getBooks.CategoryId,
+                CategoryName= getBooks.Category?.CategoryName ?? "Unnamed category.",
                 BookId = getBooks.BookId,
                 Title = getBooks.Title,
-                AuthorName = $"{getBooks.Author.FirstName} {getBooks.Author.LastName}",
-                CategoryId = GetCategory.CategoryId,
-                CategoryName= GetCategory.CategoryName,
+                ISBN = getBooks.ISBN,
+                AuthorName =getBooks.Author != null ? $"{getBooks.Author.FirstName} {getBooks.Author.LastName}" : "Unknown Author",
                 Price = getBooks.Price,
                 PublishedYear = getBooks.PublishedYear,
                
               
-            });
+            }).ToList();
         }
 
         //Add new category
         public async Task<CategoryResponse> AddCategoryAsync(CategoryRequest NewCategory)
         {
             var categoryExist = await _categoryRepository.ExistByNameAsync(NewCategory.CategoryName);
-                if (!categoryExist)
+                if (categoryExist)
                 return null;
             var AddCategory = new CategoryModel
             {
@@ -83,8 +84,8 @@ namespace BookStoreWepApp.StoreServices
             };
 
 var createCategory = await _categoryRepository.AddAsync(AddCategory);
-
-
+            if (createCategory == null)
+                return null;
             return new CategoryResponse
 
             {

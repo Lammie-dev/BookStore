@@ -7,13 +7,16 @@ using PracticeWebApp.DataBase;
 namespace BookStoreWepApp.StoreControllers
 {
     [ApiController]
-    [Route("api/authors")]
+    [Route("api/author")]
 
     public class AuthorController : ControllerBase
     {
 private readonly IAuthorService _authorService;
         public AuthorController(IAuthorService authorService)
         {
+            if (authorService == null)
+                throw new InvalidOperationException("AuthorService is not initialized.");
+
             _authorService = authorService;
         }
 
@@ -21,17 +24,19 @@ private readonly IAuthorService _authorService;
         [HttpPost("create")]
         public async Task<IActionResult> AddNewAuthorAsync([FromBody] AuthorRequest NewAuthor)
         {
-           
-            var createAuthor = await _authorService.AddNewAuthorAsync(NewAuthor);
-            if (createAuthor == null)
-               
-                    return BadRequest("Author data is required.");
-            return CreatedAtAction(nameof(AuthorById), new { authorId = createAuthor.AuthorId }, createAuthor);
+            if (NewAuthor == null)
+                return BadRequest("Author data is required.");
 
+            var createdAuthor = await _authorService.AddNewAuthorAsync(NewAuthor);
+
+            if (createdAuthor == null)
+                return BadRequest("Author could not be created successfully.");
+
+            return CreatedAtAction(nameof(AuthorById), new { AuthorId = createdAuthor.AuthorId }, createdAuthor);
         }
 
         //Get author by ID
-        [HttpGet("{authorId}")]
+        [HttpGet("{AuthorId:int}")]
         public async Task<IActionResult> AuthorById(int AuthorId)
         {
             var author = await _authorService.GetAuthorByIdAsync(AuthorId);

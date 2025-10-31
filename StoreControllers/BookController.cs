@@ -27,7 +27,7 @@ namespace PracticeWebApp.Controllers
 
         }
 
-        [HttpGet("{BookId}")]
+        [HttpGet("{BookId:int}")]
         public async Task<IActionResult> GetBookById(int BookId)
         {
             var book = await _bookService.GetBookByIdAsync(BookId);

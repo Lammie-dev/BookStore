@@ -57,7 +57,7 @@ namespace BookStoreWepApp.StoreServices
             }).ToList();
         }
 
-        //ALL AUTHOR BY ID
+        //Get AUTHOR BY ID
         public async Task<AuthorResponse> GetAuthorByIdAsync(int AuthorId)
         {
             var ById = await _authorRepository.AuthorByIdAsync(AuthorId);
@@ -76,10 +76,12 @@ namespace BookStoreWepApp.StoreServices
         //ADD NEW AUTHOR
         public async Task<AuthorResponse> AddNewAuthorAsync(AuthorRequest NewAuthor)
         {
-            var AuthorExist = await _authorRepository.ExistByNameAsync(NewAuthor.Biography);
-            if (!AuthorExist)
+            //check if author exist
+            var AuthorExist = await _authorRepository.ExistByNameAsync(NewAuthor.FirstName, NewAuthor.LastName);
+            if (AuthorExist)
                 return null;
 
+            //hence create a new one
                 var newAuthor= new AuthorModel
                 {
                     
@@ -88,12 +90,14 @@ namespace BookStoreWepApp.StoreServices
                     Biography = NewAuthor.Biography,
                     Email = NewAuthor.Email,
                     DateOfBirth= NewAuthor.DateOfBirth,
+                    ImageUrl= NewAuthor.ImageUrl
 
                 };
             
 
-
+            //save to DB
             var createAuthor = await _authorRepository.AddAsync(newAuthor);
+            //RETURN response
             return new AuthorResponse
             {
                 AuthorId = createAuthor.AuthorId,
@@ -115,6 +119,7 @@ var UpdatedAuthor = await _authorRepository.AuthorByIdAsync(AuthorId);
             UpdatedAuthor.LastName = UpdateAuthor.LastName ?? UpdatedAuthor.LastName;
             UpdatedAuthor.Biography = UpdateAuthor.Biography ?? UpdateAuthor.Biography;
             UpdatedAuthor.DateOfBirth = UpdateAuthor.DateOfBirth ?? UpdatedAuthor.DateOfBirth;
+            UpdatedAuthor.ImageUrl = UpdateAuthor.ImageUrl ?? UpdatedAuthor.ImageUrl;
 
            await _authorRepository.UpdateAsync(UpdatedAuthor);
             return new AuthorResponse

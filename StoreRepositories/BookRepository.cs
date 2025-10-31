@@ -3,6 +3,7 @@ using BookStoreWepApp.StoreDataModels.EntitiesModels;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using PracticeWebApp.DataBase;
+using System.Net;
 
 namespace BookStoreWepApp.StoreRepositories
 {
@@ -17,13 +18,20 @@ namespace BookStoreWepApp.StoreRepositories
         // GetAllAsync
         public async Task<IEnumerable<BookTableModel>> GetAllAsync()
         {
-            return await _context.Books.ToListAsync();
+            return await _context.Books
+                .Include(b => b.Author)
+                .Include(b => b.Category)
+                .ToListAsync();
         }
 
         //Get books by Id
         public async Task<BookTableModel> GetByIdAsync(int BookId)
         {
-            return await _context.Books.FindAsync(BookId);
+            return await _context.Books
+                .Include(b => b.Author)
+               .Include(b => b.Category)
+               .FirstOrDefaultAsync(b => b.BookId == BookId );
+            
         }
 
         //Add a new book
@@ -60,7 +68,10 @@ namespace BookStoreWepApp.StoreRepositories
         //Get books by category
         public async Task<IEnumerable<BookTableModel>> GetBookByCategoryAsync(int CategoryId)
         {
-            return await _context.Books.Where(b => b.CategoryId == CategoryId).ToListAsync();
+            return await _context.Books
+                 .Include(b => b.Author)
+                .Include(b => b.Category)
+                .ToListAsync();
         }
         //Check if book exist
         public async Task<bool> ExistAsync(int BookId)

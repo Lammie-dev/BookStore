@@ -9,7 +9,7 @@ namespace BookStoreWepApp.StoreDataModels.EntitiesModels
         public string CategoryName {  get; set; }
         public string CategoryDescription { get; set; }
 
-        public ICollection<BookTableModel> Books { get; set; }
-        public AuthorModel Author { get; set; }
+        public ICollection<BookTableModel> Books { get; set; } = new List<BookTableModel>();
+      
     }
 }

@@ -35,9 +35,20 @@ namespace BookStoreWepApp.StoreRepositories
          //Add author
          public async Task<AuthorModel> AddAsync(AuthorModel NewAuthor)
         {
-            await _context.Author.AddAsync(NewAuthor);
-            await _context.SaveChangesAsync();
+            try
+            {
+
+
+                await _context.Author.AddAsync(NewAuthor);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+             
+        }
             return NewAuthor;
+
         }
 
         //Update existing author
@@ -59,9 +70,9 @@ namespace BookStoreWepApp.StoreRepositories
             return await _context.Author.AnyAsync(a  => a.AuthorId == AuthorId);
         }
 
-        public async Task<bool> ExistByNameAsync(string Name)
+        public async Task<bool> ExistByNameAsync(string firstName, string lastName)
         {
-            return await _context.Author.AnyAsync(a => a.ImageUrl == Name);
+            return await _context.Author.AnyAsync(a => a.FirstName == firstName && a.LastName == lastName);
         }
 
     }

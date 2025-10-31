@@ -35,8 +35,8 @@ namespace PracticeWebApp
         //Get all books
         public async Task<IEnumerable<BookResponse>> GetAllBooksAsync()
         {
-            var Books = await bookRepository.GetAllAsync();
-            return Books.Select(b => new BookResponse
+            var Book = await bookRepository.GetAllAsync();
+            return Book.Select(b => new BookResponse
             {
                 BookId = b.BookId,
                 Title = b.Title,
@@ -45,8 +45,8 @@ namespace PracticeWebApp
                 PublishedYear = b.PublishedYear,
                 Price = b.Price,
                 StockQuantity = b.StockQuantity,
-                AuthorName = $"{b.Author.FirstName}{b.Author.LastName}",
-                CategoryName = b.Category.CategoryName,
+                AuthorName = b.Author != null ? $"{b.Author.FirstName} {b.Author.LastName}" : "Unknown Author.",
+                CategoryName = b.Category?.CategoryName ?? "Unknown Category.",
                 ImageUrl = b.ImageUrl
             }).ToList();
         }
@@ -65,9 +65,10 @@ namespace PracticeWebApp
                 PublishedYear = Book.PublishedYear,
                 Price = Book.Price,
                 StockQuantity = Book.StockQuantity,
-                AuthorName = $"{Book.Author.FirstName}{Book.Author.LastName}",
-                CategoryName = Book.Category.CategoryName,
+                AuthorName = Book.Author != null ? $"{Book.Author.FirstName} {Book.Author.LastName}" : "Unknown Author.",
+                CategoryName = Book.Category?.CategoryName ?? "Unknown Category.",
                 ImageUrl = Book.ImageUrl
+              
 
             };
         }
@@ -93,19 +94,21 @@ namespace PracticeWebApp
             };
             
                 var Create = await bookRepository.AddAsync(NewBook);
-            
+
+            //this is to reload with navigation properties, and to connect with the real categoryID
+            var createdBook = await bookRepository.GetByIdAsync(Create.BookId);
 
             return new BookResponse
                 {
-                    BookId = Create.BookId,
-                    Title = Create.Title,
-                    Description = Create.Description,
-                    PublishedYear = Create.PublishedYear,
-                    Price = Create.Price,
-                    StockQuantity = Create.StockQuantity,
-                    AuthorName = $"{Create.Author.FirstName}{Create.Author.LastName}",
-                    CategoryName = Create.Category.CategoryName,
-                    ImageUrl = Create.ImageUrl
+                    BookId = createdBook.BookId,
+                    Title = createdBook.Title,
+                    Description = createdBook.Description,
+                    PublishedYear = createdBook.PublishedYear,
+                    Price = createdBook.Price,
+                    StockQuantity = createdBook.StockQuantity,
+                    AuthorName = $"{createdBook.Author.FirstName} {createdBook.Author.LastName}",
+                    CategoryName = createdBook.Category?.CategoryName,
+                    ImageUrl = createdBook.ImageUrl
                 };
             }
         
@@ -121,7 +124,9 @@ namespace PracticeWebApp
             updatedBook.ISBN = updateBook.ISBN;
             updatedBook.PublishedYear = updateBook.PublishedYear;
             updatedBook.Price = updateBook.Price;
+            updatedBook.StockQuantity = updateBook.StockQuantity;
             updatedBook.AuthorId = updateBook.AuthorId;
+            updatedBook.ImageUrl = updateBook.ImageUrl;
             
             await bookRepository.UpdateAsync(updatedBook);
             return new BookResponse
@@ -129,12 +134,13 @@ namespace PracticeWebApp
                 BookId = updatedBook.BookId,
                 Title = updatedBook.Title,
                 Description = updatedBook.Description,
+                ISBN = updatedBook.ISBN,
                 PublishedYear = updatedBook.PublishedYear,
                 Price = updatedBook.Price,
                 StockQuantity = updatedBook.StockQuantity,
                 AuthorId = updatedBook.Author.AuthorId,
                 CategoryName = updatedBook.Category.CategoryName,
-
+                ImageUrl= updatedBook.ImageUrl
             };
         }
 

@@ -1,5 +1,6 @@
 ﻿using BookStoreWepApp.Interfaces.Repositories;
 using BookStoreWepApp.StoreDataModels.EntitiesModels;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using PracticeWebApp.DataBase;
 
@@ -19,7 +20,7 @@ namespace BookStoreWepApp.StoreRepositories
             return await _context.Category.ToListAsync();
         }
         //Get books with same category
-        public async Task<CategoryModel> GetBookWithCategoryAsync(int CategoryId)
+        public async Task<CategoryModel?> GetBookWithCategoryAsync(int CategoryId)
         {
             return await _context.Category
         .Include(c => c.Books)
@@ -27,10 +28,12 @@ namespace BookStoreWepApp.StoreRepositories
         .FirstOrDefaultAsync(c => c.CategoryId == CategoryId);
         }
 
-       //Get books with category ID
-       public async Task<CategoryModel> GetByIdAsync(int CategoryId)
+       //Get category with category ID
+       public async Task<CategoryModel?> GetByIdAsync(int CategoryId)
         {
-            return await _context.Category.FindAsync(CategoryId);
+            return await _context.Category.FirstOrDefaultAsync(b => b.CategoryId == CategoryId);
+
+           
         }
         //Add new category
         public async Task<CategoryModel> AddAsync(CategoryModel NewCategory)
@@ -38,8 +41,8 @@ namespace BookStoreWepApp.StoreRepositories
             await _context.Category.AddAsync(NewCategory);
             await _context.SaveChangesAsync();
 
-            await _context.Entry(NewCategory).Reference(c => c.Books).LoadAsync();
-            await _context.Entry(NewCategory).Reference(c => c.Author).LoadAsync();
+            await _context.Entry(NewCategory).Collection(c => c.Books).LoadAsync();
+            
             return NewCategory;
         }
         //Update existing category
